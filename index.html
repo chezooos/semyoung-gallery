@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>세명의 숲 갤러리</title>
+
+<style>
+@font-face {
+    font-family: 'Cafe24Surround';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff') format('woff');
+    font-weight: normal;
+    font-display: swap;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Cafe24Surround',sans-serif;
+}
+
+body{
+    background:
+    radial-gradient(circle at 20px 20px,#ffffff70 3px,transparent 4px),
+    linear-gradient(to bottom,#a8e6a3,#dff7d3);
+    background-size:40px 40px;
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+.start-screen{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.phone-box{
+    width:min(90vw,430px);
+    background:#f7f2e7;
+    border-radius:42px;
+    padding:30px 24px 36px;
+    text-align:center;
+    box-shadow:0 8px 0 #b8aa91;
+    border:3px solid #eee3cf;
+}
+
+.phone-box h1{
+    font-size:1.8rem;
+    color:#4d3b2a;
+    margin-bottom:24px;
+}
+
+.app-grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:18px;
+}
+
+.app{
+    aspect-ratio:1/1;
+    border:none;
+    border-radius:24px;
+    font-size:2rem;
+    cursor:pointer;
+    box-shadow:0 5px 0 rgba(0,0,0,.18);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    gap:5px;
+    color:white;
+    transition:.15s;
+}
+
+.app:hover{
+    transform:translateY(-3px);
+}
+
+.app span{
+    font-size:.75rem;
+    color:white;
+}
+
+.camera{background:#b45cff; box-shadow:0 0 0 4px #fff, 0 6px 0 rgba(0,0,0,.2);}
+.fish{background:#75a8ff;}
+.bug{background:#ffd659;}
+.design{background:#ff9a5c;}
+.memo{background:#ff9dcc;}
+.map{background:#66d3b8;}
+.passport{background:#62c66b;}
+.friends{background:#ff7f5f;}
+.chat{background:#c9e94a;}
+
+.gallery-screen{
+    display:none;
+}
+
+header{
+    text-align:center;
+    padding:30px 12px 16px;
+}
+
+.title-box{
+    display:inline-block;
+    background:#fff7d6;
+    border:4px solid #c8914b;
+    border-radius:28px;
+    padding:20px 34px;
+    box-shadow:0 6px 0 #9c6d34;
+}
+
+.title-box h1{
+    font-size:clamp(1.4rem, 6vw, 2.2rem);
+    color:#5a3a1e;
+    white-space:nowrap;
+}
+
+.album{
+    width:100%;
+    max-width:1200px;
+    margin:0 auto;
+    padding:14px;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:12px;
+}
+
+.photo-card{
+    background:#fffaf2;
+    border:4px solid #d8a55a;
+    border-radius:16px;
+    padding:6px;
+    box-shadow:0 5px 0 #9c6d34;
+    cursor:pointer;
+}
+
+.photo-card img{
+    width:100%;
+    aspect-ratio:1/1.25;
+    object-fit:cover;
+    border-radius:10px;
+    display:block;
+}
+
+.viewer{
+    position:fixed;
+    inset:0;
+    background:rgba(72,48,25,.9);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+    padding:70px 55px;
+}
+
+.viewer.active{
+    display:flex;
+}
+
+.viewer img{
+    max-width:100%;
+    max-height:100%;
+    object-fit:contain;
+    border-radius:22px;
+    border:7px solid #fff7d6;
+    background:#fff7d6;
+    animation:slidePhoto 1s ease;
+}
+
+@keyframes slidePhoto{
+    from{
+        opacity:0;
+        transform:translateX(40px) scale(.97);
+    }
+    to{
+        opacity:1;
+        transform:translateX(0) scale(1);
+    }
+}
+
+.nav-btn{
+    position:fixed;
+    top:50%;
+    transform:translateY(-50%);
+    width:58px;
+    height:58px;
+    border:none;
+    border-radius:50%;
+    background:#ffd95a;
+    color:#6b4a00;
+    font-size:34px;
+    cursor:pointer;
+    box-shadow:0 5px 0 #c69c00;
+    z-index:10000;
+}
+
+.left{left:14px;}
+.right{right:14px;}
+
+.close-btn{
+    position:fixed;
+    top:14px;
+    right:14px;
+    width:46px;
+    height:46px;
+    border:none;
+    border-radius:50%;
+    background:#ff8c8c;
+    color:white;
+    font-size:23px;
+    cursor:pointer;
+    box-shadow:0 4px 0 #c75f5f;
+    z-index:10000;
+}
+
+@media(max-width:600px){
+    .phone-box{
+        width:92vw;
+        padding:24px 20px 32px;
+    }
+
+    .app-grid{
+        gap:14px;
+    }
+
+    .app{
+        font-size:1.7rem;
+        border-radius:18px;
+    }
+
+    .app span{
+        font-size:.65rem;
+    }
+
+    .album{
+        padding:8px;
+        gap:7px;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+    }
+
+    .photo-card{
+        border-width:3px;
+        border-radius:11px;
+        padding:3px;
+        box-shadow:0 3px 0 #9c6d34;
+    }
+
+    .photo-card img{
+        border-radius:7px;
+        aspect-ratio:1/1.35;
+    }
+
+    .viewer{
+        padding:80px 45px;
+    }
+
+    .nav-btn{
+        width:42px;
+        height:42px;
+        font-size:25px;
+    }
+
+    .left{left:5px;}
+    .right{right:5px;}
+
+    .close-btn{
+        width:40px;
+        height:40px;
+        font-size:20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<section class="start-screen" id="startScreen">
+    <div class="phone-box">
+        <h1>카메라</h1>
+
+        <div class="app-grid">
+            <button class="app camera" onclick="openGallery()">📷<span>사진첩</span></button>
+            <button class="app fish">🐟<span>물고기</span></button>
+            <button class="app bug">🦋<span>곤충</span></button>
+            <button class="app design">🎨<span>디자인</span></button>
+            <button class="app memo">✏️<span>메모</span></button>
+            <button class="app map">🗺️<span>지도</span></button>
+            <button class="app passport">📗<span>여권</span></button>
+            <button class="app friends">👥<span>친구</span></button>
+            <button class="app chat">💬<span>대화</span></button>
+        </div>
+    </div>
+</section>
+
+<section class="gallery-screen" id="galleryScreen">
+    <header>
+        <div class="title-box">
+            <h1>세명의 숲 갤러리</h1>
+        </div>
+    </header>
+
+    <div class="album" id="album"></div>
+</section>
+
+<div id="viewer" class="viewer">
+    <button class="nav-btn left" onclick="prevPhoto()">‹</button>
+    <img id="viewerImg" alt="확대 사진">
+    <button class="nav-btn right" onclick="nextPhoto()">›</button>
+    <button class="close-btn" onclick="closeViewer()">×</button>
+</div>
+
+<script>
+const imagePath = "image/";
+
+const photos = [
+"KakaoTalk_20260611_195841239.png",
+"KakaoTalk_20260611_195841239_01.png",
+"KakaoTalk_20260611_195841239_02.png",
+"KakaoTalk_20260611_195841239_03.png",
+"KakaoTalk_20260611_195841239_04.png",
+"KakaoTalk_20260611_195841239_05.png",
+"KakaoTalk_20260611_195841239_06.png",
+"KakaoTalk_20260611_195841239_07.png",
+"KakaoTalk_20260611_195841239_08.png",
+"KakaoTalk_20260611_195841239_09.png",
+"KakaoTalk_20260611_195841239_10.png",
+"KakaoTalk_20260611_195841239_11.png",
+"KakaoTalk_20260611_195841239_12.png",
+"KakaoTalk_20260611_195841239_13.png",
+"KakaoTalk_20260611_195841239_14.png",
+"KakaoTalk_20260611_195841239_15.png",
+"KakaoTalk_20260611_195841239_16.png",
+"KakaoTalk_20260611_195841239_17.png",
+"KakaoTalk_20260611_195841239_18.png",
+"KakaoTalk_20260611_195841239_19.png",
+"KakaoTalk_20260611_195841239_20.png",
+"KakaoTalk_20260611_195841239_21.png",
+"KakaoTalk_20260611_195841239_22.png",
+"KakaoTalk_20260611_195841239_23.png",
+"KakaoTalk_20260611_195841239_24.png",
+"KakaoTalk_20260611_195841239_25.png",
+"KakaoTalk_20260611_195841239_26.png",
+"KakaoTalk_20260611_195841239_27.png",
+"KakaoTalk_20260611_195845289.png",
+"KakaoTalk_20260611_195845289_01.png",
+"KakaoTalk_20260611_195845289_02.png",
+"KakaoTalk_20260611_195845289_03.png",
+"KakaoTalk_20260611_195845289_04.png",
+"KakaoTalk_20260611_195845289_05.png",
+"KakaoTalk_20260611_195845289_06.png",
+"KakaoTalk_20260611_195845289_07.png",
+"KakaoTalk_20260611_195845289_08.png",
+"KakaoTalk_20260611_195845289_09.png",
+"KakaoTalk_20260611_195845289_10.png",
+"KakaoTalk_20260611_195845289_11.png"
+];
+
+const album = document.getElementById("album");
+const viewer = document.getElementById("viewer");
+const viewerImg = document.getElementById("viewerImg");
+
+let currentIndex = 0;
+let slideTimer = null;
+
+photos.forEach((photo,index)=>{
+    const card = document.createElement("div");
+    card.className = "photo-card";
+    card.innerHTML = `<img src="${imagePath}${photo}" loading="lazy" alt="사진 ${index + 1}">`;
+    card.addEventListener("click",()=>openViewer(index));
+    album.appendChild(card);
+});
+
+function openGallery(){
+    document.getElementById("startScreen").style.display = "none";
+    document.getElementById("galleryScreen").style.display = "block";
+    window.scrollTo(0,0);
+}
+
+function openViewer(index){
+    currentIndex = index;
+    showPhoto();
+    viewer.classList.add("active");
+    document.body.style.overflow = "hidden";
+    startSlideShow();
+}
+
+function showPhoto(){
+    viewerImg.style.animation = "none";
+    void viewerImg.offsetWidth;
+    viewerImg.src = imagePath + photos[currentIndex];
+    viewerImg.style.animation = "slidePhoto 1s ease";
+}
+
+function startSlideShow(){
+    stopSlideShow();
+    slideTimer = setInterval(()=>{
+        nextPhoto();
+    },1000);
+}
+
+function stopSlideShow(){
+    if(slideTimer){
+        clearInterval(slideTimer);
+        slideTimer = null;
+    }
+}
+
+function closeViewer(){
+    viewer.classList.remove("active");
+    document.body.style.overflow = "";
+    stopSlideShow();
+}
+
+function nextPhoto(){
+    currentIndex = (currentIndex + 1) % photos.length;
+    showPhoto();
+}
+
+function prevPhoto(){
+    currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+    showPhoto();
+}
+
+viewer.addEventListener("click",(e)=>{
+    if(e.target === viewer){
+        closeViewer();
+    }
+});
+
+document.addEventListener("keydown",(e)=>{
+    if(!viewer.classList.contains("active")) return;
+    if(e.key === "ArrowRight") nextPhoto();
+    if(e.key === "ArrowLeft") prevPhoto();
+    if(e.key === "Escape") closeViewer();
+});
+</script>
+
+</body>
+</html>
